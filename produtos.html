@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EstoqueJá</title>
+
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/responsividade.css" />
+  </head>
+  <body>
+    <!-- SISTEMA -->
+    <div id="app" class="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark small">EJ</div>
+          <span>Estoque<strong>Já</strong></span>
+        </div>
+
+        <nav>
+          <button class="nav-button active" data-page="stock">
+            <span>▦</span> Estoque
+          </button>
+
+          <a class="nav-button" href="fornecedor.html" data-admin-only>
+            <span>▥</span> Fornecedores
+          </a>
+
+          <a class="nav-button" href="vendas.html" data-admin-only>
+            <span>◧</span> Vendas
+          </a>
+
+          <button class="nav-button" data-page="reports" data-admin-only>
+            <span>▤</span> Relatórios
+          </button>
+        </nav>
+
+        <button id="logout-button" class="logout-button">
+          <span>↪</span> Sair
+        </button>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">PAINEL DE CONTROLE</p>
+            <h2 id="page-title">Estoque</h2>
+          </div>
+
+          <div class="topbar-actions">
+            <button id="open-cart-button" class="cart-button" type="button">
+              🛒 Carrinho <span id="cart-count" class="cart-count">0</span>
+            </button>
+            <div class="user-pill">
+              <div class="user-avatar">A</div>
+              <span>Administrador</span>
+            </div>
+          </div>
+        </header>
+
+        <!-- ESTOQUE -->
+        <section id="stock-page" class="page">
+          <div class="page-heading">
+            <div>
+              <h3>Produtos</h3>
+              <p data-client-text="Veja os produtos disponíveis e monte o seu carrinho.">
+                Cadastre e gerencie os produtos do seu estoque.
+              </p>
+            </div>
+
+            <button id="add-product-button" class="primary-button">
+              ＋ Adicionar produto
+            </button>
+          </div>
+
+          <div class="summary-grid" data-admin-only>
+            <article class="summary-card">
+              <span class="summary-label">Produtos cadastrados</span>
+              <strong id="stock-product-count">0</strong>
+              <span class="summary-icon">▦</span>
+            </article>
+
+            <article class="summary-card">
+              <span class="summary-label">Itens em estoque</span>
+              <strong id="stock-item-count">0</strong>
+              <span class="summary-icon">▣</span>
+            </article>
+
+            <article class="summary-card">
+              <span class="summary-label">Valor do estoque</span>
+              <strong id="stock-value">R$ 0,00</strong>
+              <span class="summary-icon">R$</span>
+            </article>
+          </div>
+
+          <div class="table-card">
+            <div class="table-toolbar">
+              <h4>Lista de produtos</h4>
+
+              <input
+                id="search-input"
+                class="search-input"
+                type="search"
+                placeholder="Buscar produto, lote ou fornecedor..."
+              />
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Imagem</th>
+                    <th>Produto</th>
+                    <th>Lote</th>
+                    <th>Validade</th>
+                    <th>Fornecedor</th>
+                    <th>Quantidade</th>
+                    <th>Preço unitário</th>
+                    <th>Valor total</th>
+                    <th>Status</th>
+                    <th>Ações</th>
+                  </tr>
+                </thead>
+
+                <tbody id="products-table"></tbody>
+              </table>
+            </div>
+
+            <div id="empty-state" class="empty-state">
+              Nenhum produto cadastrado ainda.
+            </div>
+          </div>
+        </section>
+
+        <!-- RELATÓRIOS -->
+        <section id="reports-page" class="page hidden">
+          <div class="page-heading">
+            <div>
+              <h3>Relatórios</h3>
+              <p>Resumo atualizado dos produtos cadastrados.</p>
+            </div>
+          </div>
+
+          <div class="summary-grid report-grid">
+            <article class="summary-card">
+              <span class="summary-label">Produtos cadastrados</span>
+              <strong id="report-product-count">0</strong>
+              <span class="summary-icon">▦</span>
+            </article>
+
+            <article class="summary-card">
+              <span class="summary-label">Quantidade de itens</span>
+              <strong id="report-item-count">0</strong>
+              <span class="summary-icon">▣</span>
+            </article>
+
+            <article class="summary-card">
+              <span class="summary-label">Valor estimado</span>
+              <strong id="report-stock-value">R$ 0,00</strong>
+              <span class="summary-icon">R$</span>
+            </article>
+
+            <article class="summary-card warning-card">
+              <span class="summary-label">Estoque baixo</span>
+              <strong id="low-stock-count">0</strong>
+              <span class="summary-icon">!</span>
+            </article>
+          </div>
+
+          <div class="table-card report-table-card">
+            <div class="table-toolbar">
+              <h4>Produtos com estoque baixo</h4>
+              <span class="muted">
+                Consideramos baixo: 5 unidades ou menos
+              </span>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Produto</th>
+                    <th>Fornecedor</th>
+                    <th>Quantidade</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+
+                <tbody id="low-stock-table"></tbody>
+              </table>
+            </div>
+
+            <div id="low-stock-empty" class="empty-state">
+              Nenhum produto com estoque baixo.
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- CARRINHO DE PRODUTOS -->
+    <dialog id="cart-dialog" class="cart-dialog">
+      <div class="cart-content">
+        <div class="dialog-heading">
+          <div>
+            <p class="eyebrow">PEDIDO</p>
+            <h3>Meu carrinho</h3>
+          </div>
+          <button type="button" id="close-cart-button" class="close-button" aria-label="Fechar">×</button>
+        </div>
+        <div id="cart-items" class="cart-items"></div>
+        <div id="cart-empty" class="empty-state">Seu carrinho está vazio.</div>
+        <div class="cart-footer">
+          <div class="cart-total-line"><span>Total</span><strong id="cart-total">R$ 0,00</strong></div>
+          <div class="dialog-actions">
+            <button type="button" id="clear-cart-button" class="secondary-button">Limpar carrinho</button>
+            <button type="button" id="checkout-button" class="primary-button">Finalizar compra</button>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- MODAL DE PRODUTO -->
+    <dialog id="product-dialog">
+      <form id="product-form" class="product-form">
+        <div class="dialog-heading">
+          <div>
+            <p class="eyebrow">CADASTRO</p>
+            <h3 id="dialog-title">Adicionar produto</h3>
+          </div>
+
+          <button
+            type="button"
+            id="close-dialog"
+            class="close-button"
+            aria-label="Fechar"
+          >
+            ×
+          </button>
+        </div>
+
+        <input type="hidden" id="product-id" />
+
+        <label for="product-name">Nome do produto</label>
+        <input
+          id="product-name"
+          type="text"
+          placeholder="Ex.: Teclado"
+          required
+        />
+
+        <label for="product-supplier">Fornecedor</label>
+        <select id="product-supplier" required></select>
+
+        <div class="form-row">
+          <div>
+            <label for="product-quantity">Quantidade</label>
+            <input
+              id="product-quantity"
+              type="number"
+              min="0"
+              step="1"
+              required
+            />
+          </div>
+
+          <div>
+            <label for="product-price">Preço unitário (R$)</label>
+            <input
+              id="product-price"
+              type="number"
+              min="0"
+              step="0.01"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div>
+            <label for="product-lot">Lote</label>
+            <input
+              id="product-lot"
+              type="number"
+              min="0"
+              step="1"
+              required
+            />
+          </div>
+
+          <div>
+            <label for="product-expiry">Validade</label>
+            <input id="product-expiry" type="date" required />
+          </div>
+        </div>
+
+        <label for="product-image">Imagem (link)</label>
+        <input
+          id="product-image"
+          type="text"
+          placeholder="https://... (opcional)"
+        />
+
+        <div class="dialog-actions">
+          <button type="button" id="cancel-dialog" class="secondary-button">
+            Cancelar
+          </button>
+
+          <button type="submit" class="primary-button">Salvar produto</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/conectar.js"></script>
+    <script src="js/comum.js"></script>
+    <script src="js/produto.js"></script>
+  </body>
+</html>

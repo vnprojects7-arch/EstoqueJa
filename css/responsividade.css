@@ -1,0 +1,169 @@
+/* TABLETS E NOTEBOOKS */
+
+@media (max-width: 1000px) {
+  .main-content {
+    padding: 24px;
+  }
+
+  .report-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* CELULARES */
+
+@media (max-width: 700px) {
+  .app {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: 100%;
+    padding: 12px;
+    flex-direction: row;
+    align-items: center;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .brand {
+    padding: 0;
+    margin-right: auto;
+    font-size: 16px;
+    gap: 7px;
+  }
+
+  .brand-mark.small {
+    width: 30px;
+    height: 30px;
+  }
+
+  .sidebar nav {
+    flex-direction: row;
+  }
+
+  .nav-button {
+    padding: 9px 10px;
+    font-size: 12px;
+    gap: 6px;
+  }
+
+  .logout-button {
+    margin: 0;
+    padding: 9px;
+    font-size: 12px;
+  }
+
+  .main-content {
+    width: 100%;
+    padding: 18px;
+  }
+
+  .topbar {
+    margin-bottom: 20px;
+  }
+
+  .topbar h2 {
+    font-size: 21px;
+  }
+
+  .user-pill span {
+    display: none;
+  }
+
+  .summary-grid,
+  .report-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .page-heading {
+    align-items: flex-start;
+    gap: 12px;
+    flex-direction: column;
+  }
+
+  .page-heading .primary-button {
+    width: 100%;
+  }
+
+  .table-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .search-input {
+    max-width: none;
+    width: 100%;
+  }
+
+  .login-card {
+    padding: 28px 23px;
+  }
+
+  .register-card {
+    max-height: 94vh;
+  }
+}
+
+/* CELULARES PEQUENOS */
+
+@media (max-width: 480px) {
+  .sidebar {
+    gap: 5px;
+    padding: 9px;
+  }
+
+  .brand {
+    font-size: 14px;
+  }
+
+  .nav-button {
+    padding: 8px;
+    font-size: 11px;
+  }
+
+  .logout-button {
+    padding: 8px;
+  }
+
+  .main-content {
+    padding: 14px;
+  }
+
+  .page-heading h3 {
+    font-size: 18px;
+  }
+
+  .summary-card {
+    padding: 17px;
+  }
+
+  .summary-card strong {
+    font-size: 22px;
+  }
+
+  .register-card {
+    padding: 22px 18px;
+  }
+
+  .register-card h1 {
+    font-size: 26px;
+  }
+
+  .register-card input {
+    padding: 11px;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .dialog-actions {
+    flex-direction: column-reverse;
+  }
+
+  .dialog-actions button {
+    width: 100%;
+  }
+}

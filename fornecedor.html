@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fornecedores - EstoqueJá</title>
+
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/responsividade.css" />
+  </head>
+  <body>
+    <!-- SISTEMA -->
+    <div id="app" class="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark small">EJ</div>
+          <span>Estoque<strong>Já</strong></span>
+        </div>
+
+        <nav>
+          <a class="nav-button" href="produtos.html">
+            <span>▦</span> Estoque
+          </a>
+
+          <a class="nav-button active" href="fornecedor.html">
+            <span>▥</span> Fornecedores
+          </a>
+
+          <a class="nav-button" href="vendas.html">
+            <span>◧</span> Vendas
+          </a>
+
+          <a class="nav-button" href="produtos.html#relatorios">
+            <span>▤</span> Relatórios
+          </a>
+        </nav>
+
+        <button id="logout-button" class="logout-button">
+          <span>↪</span> Sair
+        </button>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">PAINEL DE CONTROLE</p>
+            <h2 id="page-title">Fornecedores</h2>
+          </div>
+
+          <div class="user-pill">
+            <div class="user-avatar">A</div>
+            <span>Administrador</span>
+          </div>
+        </header>
+
+        <!-- FORNECEDORES -->
+        <section id="suppliers-page" class="page">
+          <div class="page-heading">
+            <div>
+              <h3>Fornecedores</h3>
+              <p>Cadastre e gerencie os fornecedores do seu estoque.</p>
+            </div>
+
+            <button id="add-supplier-button" class="primary-button">
+              ＋ Adicionar fornecedor
+            </button>
+          </div>
+
+          <div class="summary-grid">
+            <article class="summary-card">
+              <span class="summary-label">Fornecedores cadastrados</span>
+              <strong id="supplier-count">0</strong>
+              <span class="summary-icon">▥</span>
+            </article>
+          </div>
+
+          <div class="table-card">
+            <div class="table-toolbar">
+              <h4>Lista de fornecedores</h4>
+
+              <input
+                id="supplier-search-input"
+                class="search-input"
+                type="search"
+                placeholder="Buscar nome, CNPJ ou e-mail..."
+              />
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Fornecedor</th>
+                    <th>CNPJ</th>
+                    <th>E-mail</th>
+                    <th>Telefone</th>
+                    <th>Endereço</th>
+                    <th>Ações</th>
+                  </tr>
+                </thead>
+
+                <tbody id="suppliers-table"></tbody>
+              </table>
+            </div>
+
+            <div id="suppliers-empty" class="empty-state">
+              Nenhum fornecedor cadastrado ainda.
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- MODAL DE FORNECEDOR -->
+    <dialog id="supplier-dialog">
+      <form id="supplier-form" class="product-form">
+        <div class="dialog-heading">
+          <div>
+            <p class="eyebrow">CADASTRO</p>
+            <h3 id="supplier-dialog-title">Adicionar fornecedor</h3>
+          </div>
+
+          <button
+            type="button"
+            id="close-supplier-dialog"
+            class="close-button"
+            aria-label="Fechar"
+          >
+            ×
+          </button>
+        </div>
+
+        <input type="hidden" id="supplier-id" />
+
+        <label for="supplier-name">Nome do fornecedor</label>
+        <input
+          id="supplier-name"
+          type="text"
+          placeholder="Ex.: Distribuidora Silva"
+          required
+        />
+
+        <div class="form-row">
+          <div>
+            <label for="supplier-cnpj">CNPJ</label>
+            <input
+              id="supplier-cnpj"
+              type="text"
+              placeholder="00.000.000/0000-00"
+              maxlength="18"
+              required
+            />
+          </div>
+
+          <div>
+            <label for="supplier-phone">Telefone</label>
+            <input
+              id="supplier-phone"
+              type="tel"
+              placeholder="(79) 99999-9999"
+              maxlength="15"
+            />
+          </div>
+        </div>
+
+        <label for="supplier-email">E-mail</label>
+        <input
+          id="supplier-email"
+          type="email"
+          placeholder="contato@fornecedor.com"
+          required
+        />
+
+        <label for="supplier-address">Endereço</label>
+        <input
+          id="supplier-address"
+          type="text"
+          placeholder="Rua, avenida..."
+          required
+        />
+
+        <div class="form-row">
+          <div>
+            <label for="supplier-neighborhood">Bairro</label>
+            <input id="supplier-neighborhood" type="text" required />
+          </div>
+
+          <div>
+            <label for="supplier-number">Número</label>
+            <input id="supplier-number" type="text" required />
+          </div>
+        </div>
+
+        <label for="supplier-cep">CEP</label>
+        <input
+          id="supplier-cep"
+          type="text"
+          placeholder="00000-000"
+          maxlength="9"
+        />
+
+        <div class="dialog-actions">
+          <button
+            type="button"
+            id="cancel-supplier-dialog"
+            class="secondary-button"
+          >
+            Cancelar
+          </button>
+
+          <button type="submit" class="primary-button">
+            Salvar fornecedor
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/conectar.js"></script>
+    <script src="js/comum.js"></script>
+    <script src="js/fornecedor.js"></script>
+  </body>
+</html>

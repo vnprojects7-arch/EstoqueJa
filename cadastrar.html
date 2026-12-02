@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cadastrar - EstoqueJá</title>
+
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/responsividade.css" />
+  </head>
+
+  <body>
+    <section id="register-screen" class="login-screen">
+      <div class="login-card register-card">
+        <div class="brand-mark">EJ</div>
+
+        <h1>Estoque<span>Já</span></h1>
+        <p>Crie sua conta para acessar o sistema.</p>
+
+        <form id="register-form">
+          <label for="register-name">Nome completo</label>
+          <input
+            id="register-name"
+            type="text"
+            placeholder="Digite seu nome completo"
+            required
+          />
+
+          <label for="register-cpf">CPF</label>
+          <input
+            id="register-cpf"
+            type="text"
+            placeholder="000.000.000-00"
+            maxlength="14"
+            required
+          />
+
+          <label for="register-phone">Telefone</label>
+          <input
+            id="register-phone"
+            type="tel"
+            placeholder="(79) 99999-9999"
+            maxlength="15"
+            required
+          />
+
+          <label for="register-cep">CEP</label>
+          <input
+            id="register-cep"
+            type="text"
+            placeholder="00000-000"
+            maxlength="9"
+            required
+          />
+
+          <label for="register-address">Endereço</label>
+          <input
+            id="register-address"
+            type="text"
+            placeholder="Rua, avenida..."
+            required
+          />
+
+          <label for="register-neighborhood">Bairro</label>
+          <input
+            id="register-neighborhood"
+            type="text"
+            placeholder="Bairro"
+            required
+          />
+
+          <label for="register-number">Número</label>
+          <input
+            id="register-number"
+            type="text"
+            placeholder="Ex.: 120"
+            required
+          />
+
+          <label for="register-city">Cidade</label>
+          <input
+            id="register-city"
+            type="text"
+            placeholder="Cidade"
+            required
+            readonly
+          />
+
+          <label for="register-email">E-mail</label>
+          <input
+            id="register-email"
+            type="email"
+            placeholder="Digite seu e-mail"
+            required
+          />
+
+          <label for="register-password">Senha</label>
+          <input
+            id="register-password"
+            type="password"
+            placeholder="Crie uma senha (mín. 6 caracteres)"
+            minlength="6"
+            required
+          />
+
+          <p id="cep-message"></p>
+          <p id="register-error" class="error-message"></p>
+
+          <button class="primary-button full-width" type="submit">
+            Criar conta
+          </button>
+        </form>
+
+        <div class="register-footer">
+          Já tem uma conta?
+          <a href="login.html" class="text-button">Entrar</a>
+        </div>
+      </div>
+    </section>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/conectar.js"></script>
+    <script src="js/comum.js"></script>
+    <script src="js/cadastrar.js"></script>
+  </body>
+</html>

@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vendas - EstoqueJá</title>
+
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/responsividade.css" />
+  </head>
+  <body>
+    <!-- SISTEMA -->
+    <div id="app" class="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark small">EJ</div>
+          <span>Estoque<strong>Já</strong></span>
+        </div>
+
+        <nav>
+          <a class="nav-button" href="produtos.html">
+            <span>▦</span> Estoque
+          </a>
+
+          <a class="nav-button" href="fornecedor.html">
+            <span>▥</span> Fornecedores
+          </a>
+
+          <a class="nav-button active" href="vendas.html">
+            <span>◧</span> Vendas
+          </a>
+
+          <a class="nav-button" href="produtos.html#relatorios">
+            <span>▤</span> Relatórios
+          </a>
+        </nav>
+
+        <button id="logout-button" class="logout-button">
+          <span>↪</span> Sair
+        </button>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">PAINEL DE CONTROLE</p>
+            <h2 id="page-title">Vendas</h2>
+          </div>
+
+          <div class="user-pill">
+            <div class="user-avatar">A</div>
+            <span>Administrador</span>
+          </div>
+        </header>
+
+        <!-- VENDAS -->
+        <section id="sales-page" class="page">
+          <div class="page-heading">
+            <div>
+              <h3>Vendas</h3>
+              <p>Registre e acompanhe as vendas dos produtos.</p>
+            </div>
+
+            <button id="add-sale-button" class="primary-button">
+              ＋ Registrar venda
+            </button>
+          </div>
+
+          <div class="summary-grid">
+            <article class="summary-card">
+              <span class="summary-label">Vendas registradas</span>
+              <strong id="sale-count">0</strong>
+              <span class="summary-icon">◧</span>
+            </article>
+
+            <article class="summary-card">
+              <span class="summary-label">Itens vendidos</span>
+              <strong id="sale-items">0</strong>
+              <span class="summary-icon">▣</span>
+            </article>
+
+            <article class="summary-card">
+              <span class="summary-label">Valor vendido</span>
+              <strong id="sale-total">R$ 0,00</strong>
+              <span class="summary-icon">R$</span>
+            </article>
+          </div>
+
+          <div class="table-card">
+            <div class="table-toolbar">
+              <h4>Lista de vendas</h4>
+
+              <input
+                id="sale-search-input"
+                class="search-input"
+                type="search"
+                placeholder="Buscar produto ou vendedor..."
+              />
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Data</th>
+                    <th>Produto</th>
+                    <th>Vendedor</th>
+                    <th>Quantidade</th>
+                    <th>Valor total</th>
+                    <th>Ações</th>
+                  </tr>
+                </thead>
+
+                <tbody id="sales-table"></tbody>
+              </table>
+            </div>
+
+            <div id="sales-empty" class="empty-state">
+              Nenhuma venda registrada ainda.
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- MODAL DE VENDA -->
+    <dialog id="sale-dialog">
+      <form id="sale-form" class="product-form">
+        <div class="dialog-heading">
+          <div>
+            <p class="eyebrow">VENDA</p>
+            <h3>Registrar venda</h3>
+          </div>
+
+          <button
+            type="button"
+            id="close-sale-dialog"
+            class="close-button"
+            aria-label="Fechar"
+          >
+            ×
+          </button>
+        </div>
+
+        <label for="sale-product">Produto</label>
+        <select id="sale-product" required></select>
+
+        <label for="sale-quantity">Quantidade</label>
+        <input
+          id="sale-quantity"
+          type="number"
+          min="1"
+          step="1"
+          required
+        />
+
+        <label for="sale-seller">Vendedor</label>
+        <select id="sale-seller" required></select>
+
+        <div class="dialog-actions">
+          <button
+            type="button"
+            id="cancel-sale-dialog"
+            class="secondary-button"
+          >
+            Cancelar
+          </button>
+
+          <button type="submit" class="primary-button">Registrar venda</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/conectar.js"></script>
+    <script src="js/comum.js"></script>
+    <script src="js/vendas.js"></script>
+  </body>
+</html>
