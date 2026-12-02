@@ -48,7 +48,7 @@
           </div>
 
           <div class="topbar-actions">
-            <button id="open-cart-button" class="cart-button" type="button">
+            <button id="open-cart-button" class="cart-button" type="button" data-client-only>
               🛒 Carrinho <span id="cart-count" class="cart-count">0</span>
             </button>
             <div class="user-pill">
@@ -97,12 +97,23 @@
             <div class="table-toolbar">
               <h4>Lista de produtos</h4>
 
-              <input
-                id="search-input"
-                class="search-input"
-                type="search"
-                placeholder="Buscar produto, lote ou fornecedor..."
-              />
+              <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end; flex:1">
+                <select id="status-filter" class="search-input" aria-label="Filtrar por status">
+                  <option value="">Todos os status</option>
+                  <option value="ok">Disponível</option>
+                  <option value="low">Estoque baixo</option>
+                  <option value="expired">Vencido</option>
+                </select>
+
+                <select id="supplier-filter" class="search-input" aria-label="Filtrar por fornecedor"></select>
+
+                <input
+                  id="search-input"
+                  class="search-input"
+                  type="search"
+                  placeholder="Buscar produto, lote ou fornecedor..."
+                />
+              </div>
             </div>
 
             <div class="table-wrap">

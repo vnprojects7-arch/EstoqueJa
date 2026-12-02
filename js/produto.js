@@ -47,6 +47,8 @@ const productForm = document.getElementById("product-form");
 
 const productsTable = document.getElementById("products-table");
 const searchInput = document.getElementById("search-input");
+const statusFilter = document.getElementById("status-filter");
+const supplierFilter = document.getElementById("supplier-filter");
 
 let products = [];
 
@@ -174,6 +176,32 @@ if (cancelDialogButton && productDialog) {
 
 if (searchInput) {
   searchInput.addEventListener("input", renderProductsTable);
+}
+
+if (statusFilter) {
+  statusFilter.addEventListener("change", renderProductsTable);
+}
+
+if (supplierFilter) {
+  supplierFilter.addEventListener("change", renderProductsTable);
+}
+
+// Preenche o filtro de fornecedor (mantém a escolha atual)
+function fillSupplierFilter() {
+  if (!supplierFilter) return;
+
+  const selected = supplierFilter.value;
+
+  supplierFilter.innerHTML =
+    '<option value="">Todos os fornecedores</option>' +
+    suppliers
+      .map(
+        (supplier) =>
+          `<option value="${escapeHTML(supplier.id)}">${escapeHTML(supplier.name)}</option>`,
+      )
+      .join("");
+
+  supplierFilter.value = selected;
 }
 
 // Preenche o <select> com os fornecedores cadastrados (FK)
@@ -364,12 +392,23 @@ function renderProductsTable() {
 
   const search = searchInput ? searchInput.value.trim().toLowerCase() : "";
 
-  const filtered = products.filter(
-    (product) =>
+  const statusValue = statusFilter ? statusFilter.value : "";
+  const supplierValue = supplierFilter ? supplierFilter.value : "";
+
+  const filtered = products.filter((product) => {
+    const matchesSearch =
       product.name.toLowerCase().includes(search) ||
       String(product.lot).toLowerCase().includes(search) ||
-      getSupplierName(product.supplierId).toLowerCase().includes(search),
-  );
+      getSupplierName(product.supplierId).toLowerCase().includes(search);
+
+    const matchesStatus =
+      !statusValue || getProductStatus(product).css === statusValue;
+
+    const matchesSupplier =
+      !supplierValue || String(product.supplierId) === supplierValue;
+
+    return matchesSearch && matchesStatus && matchesSupplier;
+  });
 
   productsTable.innerHTML = filtered
     .map((product) => {
@@ -421,18 +460,11 @@ function renderProductsTable() {
 
           <td>
             <div class="action-buttons">
-              <button
-                class="action-button add-to-cart"
-                data-add-cart="${escapeHTML(product.id)}"
-                ${product.quantity <= 0 ? "disabled" : ""}
-              >
-                + Carrinho
-              </button>
               ${
                 isAdmin()
                   ? `<button class="action-button" data-edit="${escapeHTML(product.id)}">Editar</button>
                      <button class="action-button delete" data-delete="${escapeHTML(product.id)}">Excluir</button>`
-                  : ""
+                  : `<button class="action-button add-to-cart" data-add-cart="${escapeHTML(product.id)}" ${product.quantity <= 0 ? "disabled" : ""}>+ Carrinho</button>`
               }
             </div>
           </td>
@@ -492,6 +524,7 @@ function saveCart() {
 }
 
 function addToCart(productId) {
+  if (isAdmin()) return; // administrador não faz compras
   const product = products.find((item) => String(item.id) === String(productId));
   if (!product || product.quantity < 1) return;
 
@@ -584,6 +617,11 @@ document.getElementById("clear-cart-button")?.addEventListener("click", () => {
   saveCart();
 });
 document.getElementById("checkout-button")?.addEventListener("click", async () => {
+  if (isAdmin()) {
+    alert("O administrador não pode realizar compras.");
+    return;
+  }
+
   if (!cart.length) {
     alert("Adicione produtos ao carrinho antes de finalizar.");
     return;
@@ -823,6 +861,7 @@ async function init() {
 
   // fornecedores primeiro: a tabela de produtos mostra o nome do fornecedor
   await loadSuppliers();
+  fillSupplierFilter();
   await loadProducts();
   renderAll();
   renderCart();

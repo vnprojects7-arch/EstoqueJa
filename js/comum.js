@@ -32,7 +32,8 @@ function clearCurrentUser() {
 // Verifica se o usuário é administrador
 // E-mails que são administradores (não depende de mexer no banco)
 const ADMIN_EMAILS = ["admin@habib.com"];
--function isAdmin(user = getCurrentUser()) {
+
+function isAdmin(user = getCurrentUser()) {
   if (!user) return false;
 
   const email = String(user.email || "")
@@ -43,7 +44,7 @@ const ADMIN_EMAILS = ["admin@habib.com"];
     .toLowerCase();
 
   return ADMIN_EMAILS.includes(email) || perfil === "admin";
-};
+}
 
 // Exibe o nome e o perfil do usuário logado no topo do sistema
 function applyLoggedUserHeader(user) {
