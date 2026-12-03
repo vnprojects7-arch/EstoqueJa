@@ -185,9 +185,8 @@ const logoutButton = document.getElementById("logout-button");
 if (logoutButton) {
   logoutButton.addEventListener("click", () => {
     clearCurrentUser();
-    // o carrinho é do navegador: não deixa para o próximo usuário
     localStorage.removeItem("estoqueja_cart");
-    window.location.href = "login.html";
+    window.location.href = "produtos.html";
   });
 }
 
