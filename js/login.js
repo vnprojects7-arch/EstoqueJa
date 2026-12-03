@@ -40,7 +40,9 @@ async function login(email, password) {
     perfil: data.perfil,
   });
 
-  window.location.href = "produtos.html";
+  const redirect = new URLSearchParams(window.location.search).get("redirect");
+  window.location.href =
+    redirect === "checkout" ? "produtos.html?openCart=1" : "produtos.html";
 }
 
 if (loginForm) {

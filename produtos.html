@@ -5,6 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>EstoqueJá</title>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://unpkg.com/lucide@latest"></script>
+
     <link rel="stylesheet" href="css/style.css" />
     <link rel="stylesheet" href="css/responsividade.css" />
   </head>
@@ -19,46 +27,60 @@
 
         <nav>
           <button class="nav-button active" data-page="stock">
-            <span>▦</span> Estoque
+            <i data-lucide="layout-grid"></i>
+            <span data-client-text="Catálogo de Produtos">Estoque</span>
           </button>
           
-          <button class="nav-button" data-page="purchases" data-client-only>
-            <span>◧</span> Minhas compras
+          <button class="nav-button" data-page="purchases" data-logged-client-only>
+            <i data-lucide="history"></i>
+            <span>Minhas compras</span>
           </button>
 
-          <button class="nav-button" data-page="profile" data-client-only>
-            <span>⚙</span> Meus dados
+          <button class="nav-button" data-page="profile" data-logged-client-only>
+            <i data-lucide="user-cog"></i>
+            <span>Meus dados</span>
           </button>
           
           <a class="nav-button" href="fornecedor.html" data-admin-only>
-            <span>▥</span> Fornecedores
+            <i data-lucide="truck"></i>
+            <span>Fornecedores</span>
           </a>
 
           <a class="nav-button" href="vendas.html" data-admin-only>
-            <span>◧</span> Vendas
+            <i data-lucide="receipt"></i>
+            <span>Vendas</span>
           </a>
 
           <button class="nav-button" data-page="reports" data-admin-only>
-            <span>▤</span> Relatórios
+            <i data-lucide="bar-chart-3"></i>
+            <span>Relatórios</span>
           </button>
         </nav>
 
-        <button id="logout-button" class="logout-button">
-          <span>↪</span> Sair
+        <button id="logout-button" class="logout-button" data-logged-only>
+          <i data-lucide="log-out"></i>
+          <span>Sair</span>
         </button>
       </aside>
 
       <main class="main-content">
         <header class="topbar">
           <div>
-            <p class="eyebrow">PAINEL DE CONTROLE</p>
-            <h2 id="page-title">Estoque</h2>
+            <p class="eyebrow" data-client-text="CATÁLOGO ONLINE">PAINEL DE CONTROLE</p>
+            <h2 id="page-title" data-client-text="Produtos Disponíveis">Estoque</h2>
           </div>
 
           <div class="topbar-actions">
             <button id="open-cart-button" class="cart-button" type="button" data-client-only>
-              🛒 Carrinho <span id="cart-count" class="cart-count">0</span>
+              <i data-lucide="shopping-cart"></i>
+              Carrinho <span id="cart-count" class="cart-count">0</span>
             </button>
+
+            <a id="topbar-login-button" href="login.html" class="primary-button hidden">
+              <i data-lucide="log-in"></i>
+              Entrar / Cadastrar
+            </a>
+
             <div class="user-pill">
               <div class="user-avatar">A</div>
               <span>Administrador</span>
@@ -131,7 +153,11 @@
               </div>
             </div>
 
-            <div class="table-wrap">
+            <!-- Vitrine moderna em Cards (Cliente / Visitante) -->
+            <div id="products-grid" class="products-grid" data-client-only></div>
+
+            <!-- Tabela completa de gestão (Somente Administrador) -->
+            <div class="table-wrap" data-admin-only>
               <table>
                <thead>
                   <tr>

@@ -47,17 +47,64 @@ function isAdmin(user = getCurrentUser()) {
 }
 
 // Exibe o nome e o perfil do usuário logado no topo do sistema
+// Exibe o nome e o perfil no topo (ou botão de login para visitante)
 function applyLoggedUserHeader(user) {
   const nameEl = document.querySelector(".user-pill span");
   const avatarEl = document.querySelector(".user-avatar");
+  const loginLink = document.getElementById("topbar-login-button");
+  const userPill = document.querySelector(".user-pill");
 
-  if (!nameEl || !avatarEl || !user) return;
+  if (!user) {
+    if (userPill) userPill.classList.add("hidden");
+    if (loginLink) loginLink.classList.remove("hidden");
+    return;
+  }
+
+  if (userPill) userPill.classList.remove("hidden");
+  if (loginLink) loginLink.classList.add("hidden");
+
+  if (!nameEl || !avatarEl) return;
 
   const name = user.name || user.email || "Usuário";
   const role = isAdmin(user) ? "Administrador" : "Cliente";
 
   nameEl.textContent = `${name} (${role})`;
   avatarEl.textContent = name.charAt(0).toUpperCase();
+}
+
+/* =========================
+   PERFIS (visitante x cliente x admin)
+========================= */
+
+function applyRoleUI(user = getCurrentUser()) {
+  const admin = isAdmin(user);
+  const loggedIn = Boolean(user);
+
+  document.querySelectorAll("[data-admin-only]").forEach((el) => {
+    el.classList.toggle("hidden", !admin);
+  });
+
+  document.querySelectorAll("[data-client-only]").forEach((el) => {
+    el.classList.toggle("hidden", admin);
+  });
+
+  document.querySelectorAll("[data-logged-client-only]").forEach((el) => {
+    el.classList.toggle("hidden", !loggedIn || admin);
+  });
+
+  document.querySelectorAll("[data-logged-only]").forEach((el) => {
+    el.classList.toggle("hidden", !loggedIn);
+  });
+
+  if (!admin) {
+    document.querySelectorAll("[data-client-text]").forEach((el) => {
+      el.textContent = el.dataset.clientText;
+    });
+
+    document.querySelectorAll("[data-client-placeholder]").forEach((el) => {
+      el.placeholder = el.dataset.clientPlaceholder;
+    });
+  }
 }
 
 /* =========================

@@ -748,3 +748,166 @@ a.text-button {
   color: #22c55e;
   font-weight: 500;
 }
+/* =========================
+   DESIGN REFINADO + VITRINE EM CARDS
+========================= */
+body {
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+  background: radial-gradient(circle at top right, #0f1c36 0%, #070b14 55%);
+  font-variant-numeric: tabular-nums;
+}
+
+.sidebar {
+  background: rgba(11, 17, 32, 0.92);
+  border-right: 1px solid rgba(59, 130, 246, 0.16);
+}
+
+.nav-button svg,
+.logout-button svg,
+.cart-button svg,
+.primary-button svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2;
+  flex-shrink: 0;
+}
+
+.nav-button.active {
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.25), rgba(59, 130, 246, 0.12));
+  border: 1px solid rgba(59, 130, 246, 0.45);
+  box-shadow: 0 0 18px rgba(37, 99, 235, 0.2);
+}
+
+.primary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #2563eb, #3b82f6);
+  box-shadow: 0 4px 16px rgba(37, 99, 235, 0.32);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.primary-button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 22px rgba(59, 130, 246, 0.45);
+}
+
+.cart-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid rgba(59, 130, 246, 0.45);
+  background: rgba(15, 23, 42, 0.85);
+}
+
+/* Grid de Cards do Catálogo */
+.products-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 18px;
+  padding: 18px 0 6px;
+}
+
+.product-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: linear-gradient(180deg, rgba(17, 26, 46, 0.95) 0%, rgba(11, 18, 33, 0.98) 100%);
+  border: 1px solid rgba(59, 130, 246, 0.22);
+  border-radius: 16px;
+  padding: 14px;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.product-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(96, 165, 250, 0.65);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.75), 0 0 20px rgba(37, 99, 235, 0.18);
+}
+
+.product-card-media {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 12px;
+  background: rgba(7, 11, 20, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.product-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.product-card-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #f8fafc;
+  text-transform: capitalize;
+  margin: 0 0 4px;
+}
+
+.product-card-expiry {
+  font-size: 0.8rem;
+  color: #94a3b8;
+  margin: 0 0 10px;
+}
+
+.product-card-price {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #60a5fa;
+  margin: 0 0 14px;
+}
+
+.product-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.qty-stepper {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(7, 11, 20, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.qty-stepper button {
+  background: transparent;
+  border: none;
+  color: #cbd5e1;
+  width: 28px;
+  height: 34px;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.qty-stepper button:hover {
+  background: rgba(59, 130, 246, 0.2);
+  color: #ffffff;
+}
+
+.qty-stepper span {
+  min-width: 26px;
+  text-align: center;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #f8fafc;
+}
+
+.product-card-actions .add-to-cart {
+  flex: 1;
+  height: 36px;
+  border-radius: 10px;
+  font-weight: 600;
+}

@@ -431,6 +431,72 @@ function renderProductsTable() {
     });
   }
 
+  const productsGrid = document.getElementById("products-grid");
+
+  if (!admin && productsGrid) {
+    productsGrid.innerHTML = filtered
+      .map(
+        (product) => `
+          <article class="product-card">
+            <div>
+              <div class="product-card-media">
+                ${
+                  product.image
+                    ? `<img class="product-thumb" src="${escapeHTML(product.image)}" alt="${escapeHTML(product.name)}" />`
+                    : `<i data-lucide="package" style="width:40px;height:40px;color:#475569"></i>`
+                }
+              </div>
+              <h4 class="product-card-title">${escapeHTML(product.name)}</h4>
+              <p class="product-card-expiry">Validade: ${formatDate(product.expiry)}</p>
+              <p class="product-card-price">${formatMoney(product.price)}</p>
+            </div>
+
+            <div class="product-card-actions">
+              <div class="qty-stepper">
+                <button type="button" data-step-minus="${escapeHTML(product.id)}">−</button>
+                <span data-step-val="${escapeHTML(product.id)}">1</span>
+                <button type="button" data-step-plus="${escapeHTML(product.id)}">+</button>
+              </div>
+              <button type="button" class="primary-button add-to-cart" data-add-cart="${escapeHTML(product.id)}">
+                + Carrinho
+              </button>
+            </div>
+          </article>
+        `,
+      )
+      .join("");
+
+    productsGrid.querySelectorAll("[data-step-minus]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const valEl = productsGrid.querySelector(`[data-step-val="${btn.dataset.stepMinus}"]`);
+        if (valEl) valEl.textContent = Math.max(1, Number(valEl.textContent) - 1);
+      });
+    });
+
+    productsGrid.querySelectorAll("[data-step-plus]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.stepPlus;
+        const product = products.find((p) => String(p.id) === String(id));
+        const valEl = productsGrid.querySelector(`[data-step-val="${id}"]`);
+        if (valEl && product) {
+          valEl.textContent = Math.min(product.quantity, Number(valEl.textContent) + 1);
+        }
+      });
+    });
+
+    productsGrid.querySelectorAll("[data-add-cart]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.addCart;
+        const valEl = productsGrid.querySelector(`[data-step-val="${id}"]`);
+        const qty = valEl ? Number(valEl.textContent) || 1 : 1;
+        addToCart(id, qty);
+        if (valEl) valEl.textContent = "1";
+      });
+    });
+
+    if (window.lucide) lucide.createIcons();
+  }
+
   productsTable.innerHTML = filtered
     .map((product) => {
       const status = getProductStatus(product);
@@ -745,7 +811,12 @@ document.getElementById("checkout-button")?.addEventListener("click", async () =
 
   const user = getCurrentUser();
   if (!user || !user.id) {
-    alert("Não foi possível identificar o usuário logado para registrar a venda.");
+    const goLogin = confirm(
+      "Para finalizar seu pedido, você precisa entrar na sua conta ou fazer um cadastro rápido.\nDeseja ir para a tela de login agora? (Seu carrinho ficará salvo)"
+    );
+    if (goLogin) {
+      window.location.href = "login.html?redirect=checkout";
+    }
     return;
   }
 
@@ -1259,26 +1330,29 @@ function renderAll() {
 async function init() {
   const user = getCurrentUser();
 
-  if (!user) {
-    window.location.href = "login.html";
-    return;
-  }
-
   applyLoggedUserHeader(user);
+  applyRoleUI(user);
 
-  // Exibe o botão de cadastro apenas para administradores.
   if (addProductButton) addProductButton.hidden = !isAdmin(user);
 
- if (isAdmin(user)) {
+  if (isAdmin(user)) {
     await loadSuppliers();
     fillSupplierFilter();
   }
+
   await loadProducts();
   renderAll();
   renderCart();
 
-  // link "Relatórios" das outras páginas: produtos.html#relatorios
-  if (window.location.hash === "#relatorios") {
+  if (window.lucide) lucide.createIcons();
+
+  // Se voltou do login para concluir o pedido, abre o carrinho automaticamente
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("openCart") === "1" && !isAdmin(user) && cart.length > 0) {
+    cartDialog?.showModal();
+  }
+
+  if (window.location.hash === "#relatorios" && isAdmin(user)) {
     showPage("reports");
   }
 }
