@@ -702,7 +702,85 @@ async function rollbackCartCheckout(completed) {
   renderAll();
   renderCart();
 }
+/* =========================
+   MINHAS COMPRAS (só do cliente logado)
+========================= */
 
+function formatPurchaseDate(value) {
+  if (!value) return "—";
+
+  let text = String(value);
+
+  // timestamp sem fuso vem em UTC no Supabase: marca como UTC
+  if (!/(Z|[+-]\d{2}:?\d{2})$/.test(text)) {
+    text += "Z";
+  }
+
+  const date = new Date(text);
+
+  if (Number.isNaN(date.getTime())) return "—";
+
+  return date.toLocaleString("pt-BR", {
+    dateStyle: "short",
+    timeStyle: "short",
+  });
+}
+
+async function loadPurchases() {
+  const user = getCurrentUser();
+  const tbody = document.getElementById("purchases-table");
+
+  if (!user || isAdmin(user) || !tbody) return;
+
+  const { data, error } = await _supabase
+    .from(TABELA_VENDAS_CARRINHO)
+    .select("id_vendas, created_at, id_produto, quantidade")
+    .eq("id_usuario", user.id)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("Erro ao carregar compras:", error);
+    alert("Erro ao carregar suas compras: " + error.message);
+    return;
+  }
+
+  const lines = data.map((sale) => {
+    const product = products.find(
+      (item) => String(item.id) === String(sale.id_produto),
+    );
+
+    return {
+      id: sale.id_vendas,
+      date: sale.created_at,
+      name: product ? product.name : "—",
+      quantity: Number(sale.quantidade),
+      total: product ? product.price * Number(sale.quantidade) : 0,
+    };
+  });
+
+  tbody.innerHTML = lines
+    .map(
+      (line) => `
+        <tr>
+          <td>${formatPurchaseDate(line.date)}</td>
+          <td class="product-name-cell">${escapeHTML(line.name)}</td>
+          <td>${line.quantity}</td>
+          <td>${formatMoney(line.total)}</td>
+        </tr>
+      `,
+    )
+    .join("");
+
+  const emptyState = document.getElementById("purchases-empty");
+  if (emptyState) {
+    emptyState.classList.toggle("hidden", lines.length > 0);
+  }
+
+  document.getElementById("purchase-count").textContent = lines.length;
+  document.getElementById("purchase-total").textContent = formatMoney(
+    lines.reduce((total, line) => total + line.total, 0),
+  );
+}
 /* =========================
    RELATÓRIOS
 ========================= */
@@ -799,6 +877,7 @@ function renderSummary() {
 const PAGES = {
   stock: { section: "stock-page", title: "Estoque" },
   reports: { section: "reports-page", title: "Relatórios" },
+  purchases: { section: "purchases-page", title: "Minhas compras" },
 };
 
 function showPage(pageName) {
@@ -806,9 +885,9 @@ function showPage(pageName) {
 
   if (!pageTitle || !PAGES[pageName]) return;
 
-  // Relatórios são só do administrador
-  if (pageName === "reports" && !isAdmin()) return;
-
+    // Histórico de compras é só do cliente
+  if (pageName === "purchases" && isAdmin()) return;
+  
   Object.keys(PAGES).forEach((name) => {
     const section = document.getElementById(PAGES[name].section);
 
@@ -824,7 +903,15 @@ function showPage(pageName) {
   });
 
   renderAll();
+    document.querySelectorAll(".nav-button").forEach((button) => {
+    button.classList.toggle("active", button.dataset.page === pageName);
+  });
+
+  renderAll();
+
+  if (pageName === "purchases") loadPurchases();
 }
+
 
 document.querySelectorAll(".nav-button[data-page]").forEach((button) => {
   button.addEventListener("click", () => {

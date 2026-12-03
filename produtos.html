@@ -21,7 +21,11 @@
           <button class="nav-button active" data-page="stock">
             <span>▦</span> Estoque
           </button>
-
+          
+          <button class="nav-button" data-page="purchases" data-client-only>
+            <span>◧</span> Minhas compras
+          </button>
+          
           <a class="nav-button" href="fornecedor.html" data-admin-only>
             <span>▥</span> Fornecedores
           </a>
@@ -68,7 +72,7 @@
               </p>
             </div>
 
-            <button id="add-product-button" class="primary-button">
+            <button id="add-product-button" class="primary-button" data-admin-only>
               ＋ Adicionar produto
             </button>
           </div>
@@ -142,7 +146,49 @@
             </div>
           </div>
         </section>
+                <!-- MINHAS COMPRAS -->
+        <section id="purchases-page" class="page hidden">
+          <div class="page-heading">
+            <div>
+              <h3>Minhas compras</h3>
+              <p>Veja tudo o que você já comprou.</p>
+            </div>
+          </div>
 
+          <div class="summary-grid">
+            <article class="summary-card">
+              <span class="summary-label">Compras realizadas</span>
+              <strong id="purchase-count">0</strong>
+              <span class="summary-icon">◧</span>
+            </article>
+            <article class="summary-card">
+              <span class="summary-label">Total gasto</span>
+              <strong id="purchase-total">R$ 0,00</strong>
+              <span class="summary-icon">R$</span>
+            </article>
+          </div>
+
+          <div class="table-card">
+            <div class="table-toolbar"><h4>Suas compras</h4></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Data</th>
+                    <th>Produto</th>
+                    <th>Quantidade</th>
+                    <th>Valor total</th>
+                  </tr>
+                </thead>
+                <tbody id="purchases-table"></tbody>
+              </table>
+            </div>
+            <div id="purchases-empty" class="empty-state">
+              Você ainda não fez nenhuma compra.
+            </div>
+          </div>
+        </section>
+        
         <!-- RELATÓRIOS -->
         <section id="reports-page" class="page hidden">
           <div class="page-heading">
