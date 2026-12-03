@@ -30,7 +30,6 @@ function clearCurrentUser() {
 }
 
 // Verifica se o usuário é administrador
-// E-mails que são administradores (não depende de mexer no banco)
 const ADMIN_EMAILS = ["admin@habib.com"];
 
 function isAdmin(user = getCurrentUser()) {
@@ -39,14 +38,17 @@ function isAdmin(user = getCurrentUser()) {
   const email = String(user.email || "")
     .trim()
     .toLowerCase();
-  const perfil = String(user.perfil || "")
+  const perfil = String(user.perfil || user.role || user.cargo || "")
     .trim()
     .toLowerCase();
 
-  return ADMIN_EMAILS.includes(email) || perfil === "admin";
+  return (
+    ADMIN_EMAILS.includes(email) ||
+    perfil === "admin" ||
+    perfil === "administrador"
+  );
 }
 
-// Exibe o nome e o perfil do usuário logado no topo do sistema
 // Exibe o nome e o perfil no topo (ou botão de login para visitante)
 function applyLoggedUserHeader(user) {
   const nameEl = document.querySelector(".user-pill span");
@@ -55,13 +57,25 @@ function applyLoggedUserHeader(user) {
   const userPill = document.querySelector(".user-pill");
 
   if (!user) {
-    if (userPill) userPill.classList.add("hidden");
-    if (loginLink) loginLink.classList.remove("hidden");
+    if (userPill) {
+      userPill.classList.add("hidden");
+      userPill.hidden = true;
+    }
+    if (loginLink) {
+      loginLink.classList.remove("hidden");
+      loginLink.hidden = false;
+    }
     return;
   }
 
-  if (userPill) userPill.classList.remove("hidden");
-  if (loginLink) loginLink.classList.add("hidden");
+  if (userPill) {
+    userPill.classList.remove("hidden");
+    userPill.hidden = false;
+  }
+  if (loginLink) {
+    loginLink.classList.add("hidden");
+    loginLink.hidden = true;
+  }
 
   if (!nameEl || !avatarEl) return;
 
@@ -82,49 +96,23 @@ function applyRoleUI(user = getCurrentUser()) {
 
   document.querySelectorAll("[data-admin-only]").forEach((el) => {
     el.classList.toggle("hidden", !admin);
+    el.hidden = !admin;
   });
 
   document.querySelectorAll("[data-client-only]").forEach((el) => {
     el.classList.toggle("hidden", admin);
+    el.hidden = admin;
   });
 
   document.querySelectorAll("[data-logged-client-only]").forEach((el) => {
-    el.classList.toggle("hidden", !loggedIn || admin);
+    const show = loggedIn && !admin;
+    el.classList.toggle("hidden", !show);
+    el.hidden = !show;
   });
 
   document.querySelectorAll("[data-logged-only]").forEach((el) => {
     el.classList.toggle("hidden", !loggedIn);
-  });
-
-  if (!admin) {
-    document.querySelectorAll("[data-client-text]").forEach((el) => {
-      el.textContent = el.dataset.clientText;
-    });
-
-    document.querySelectorAll("[data-client-placeholder]").forEach((el) => {
-      el.placeholder = el.dataset.clientPlaceholder;
-    });
-  }
-}
-
-/* =========================
-   PERFIS (admin x cliente)
-   - data-admin-only  : aparece só para administrador
-   - data-client-only : aparece só para cliente
-   - data-client-text : troca o texto do elemento para o cliente
-   Obs.: isto controla a TELA. A proteção real dos dados
-   precisa ser feita no banco (veja as observações da entrega).
-========================= */
-
-function applyRoleUI(user = getCurrentUser()) {
-  const admin = isAdmin(user);
-
-  document.querySelectorAll("[data-admin-only]").forEach((el) => {
-    el.classList.toggle("hidden", !admin);
-  });
-
-  document.querySelectorAll("[data-client-only]").forEach((el) => {
-    el.classList.toggle("hidden", admin);
+    el.hidden = !loggedIn;
   });
 
   if (!admin) {
@@ -139,7 +127,6 @@ function applyRoleUI(user = getCurrentUser()) {
 }
 
 // Páginas exclusivas do administrador (fornecedores, vendas).
-// Retorna true se pode continuar; senão redireciona.
 function requireAdmin() {
   const user = getCurrentUser();
 
@@ -149,7 +136,6 @@ function requireAdmin() {
   }
 
   if (!isAdmin(user)) {
-    // esconde a página para não piscar o conteúdo antes de redirecionar
     document.documentElement.style.display = "none";
     window.location.replace("produtos.html");
     return false;
@@ -177,18 +163,26 @@ function escapeHTML(value) {
 }
 
 /* =========================
-   SAIR DO SISTEMA
+   SAIR DO SISTEMA E INICIALIZAÇÃO
 ========================= */
 
-const logoutButton = document.getElementById("logout-button");
+function initCommon() {
+  const user = getCurrentUser();
+  applyLoggedUserHeader(user);
+  applyRoleUI(user);
 
-if (logoutButton) {
-  logoutButton.addEventListener("click", () => {
-    clearCurrentUser();
-    localStorage.removeItem("estoqueja_cart");
-    window.location.href = "produtos.html";
-  });
+  const logoutButton = document.getElementById("logout-button");
+  if (logoutButton) {
+    logoutButton.addEventListener("click", () => {
+      clearCurrentUser();
+      localStorage.removeItem("estoqueja_cart");
+      window.location.href = "produtos.html";
+    });
+  }
 }
 
-// Aplica as regras de perfil assim que a página carrega
-applyRoleUI();
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initCommon);
+} else {
+  initCommon();
+}
