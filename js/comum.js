@@ -84,6 +84,10 @@ function applyRoleUI(user = getCurrentUser()) {
     document.querySelectorAll("[data-client-text]").forEach((el) => {
       el.textContent = el.dataset.clientText;
     });
+
+    document.querySelectorAll("[data-client-placeholder]").forEach((el) => {
+      el.placeholder = el.dataset.clientPlaceholder;
+    });
   }
 }
 

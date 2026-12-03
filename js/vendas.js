@@ -502,5 +502,25 @@ async function init() {
   await loadSales();
   renderAll();
 }
+document.getElementById("export-sales-csv")?.addEventListener("click", () => {
+  if (!isAdmin()) return;
+  const headers = ["Data", "Produto", "Cliente / Vendedor", "Quantidade", "Valor Total"];
+  const rows = sales.map((sale) => {
+    const product = getProductById(sale.productId);
+    return [
+      `"${formatDateTime(sale.date)}"`,
+      `"${(product ? product.name : "—").replace(/"/g, '""')}"`,
+      `"${getSellerName(sale.sellerId).replace(/"/g, '""')}"`,
+      sale.quantity,
+      getSaleTotal(sale).toFixed(2).replace(".", ","),
+    ];
+  });
 
+  const csvContent = "\uFEFF" + [headers.join(";"), ...rows.map((r) => r.join(";"))].join("\n");
+  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = `relatorio_vendas_${new Date().toISOString().slice(0, 10)}.csv`;
+  link.click();
+});
 init();

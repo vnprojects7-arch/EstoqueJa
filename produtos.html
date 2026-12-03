@@ -25,6 +25,10 @@
           <button class="nav-button" data-page="purchases" data-client-only>
             <span>◧</span> Minhas compras
           </button>
+
+          <button class="nav-button" data-page="profile" data-client-only>
+            <span>⚙</span> Meus dados
+          </button>
           
           <a class="nav-button" href="fornecedor.html" data-admin-only>
             <span>▥</span> Fornecedores
@@ -102,37 +106,44 @@
               <h4>Lista de produtos</h4>
 
               <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end; flex:1">
-                <select id="status-filter" class="search-input" aria-label="Filtrar por status">
+                <select id="status-filter" class="search-input" aria-label="Filtrar por status" data-admin-only>
                   <option value="">Todos os status</option>
                   <option value="ok">Disponível</option>
                   <option value="low">Estoque baixo</option>
                   <option value="expired">Vencido</option>
                 </select>
 
-                <select id="supplier-filter" class="search-input" aria-label="Filtrar por fornecedor"></select>
+                <select id="supplier-filter" class="search-input" aria-label="Filtrar por fornecedor" data-admin-only></select>
+
+                <select id="sort-filter" class="search-input" aria-label="Ordenar produtos" data-client-only>
+                  <option value="az">Ordem: A–Z</option>
+                  <option value="price-asc">Menor preço</option>
+                  <option value="price-desc">Maior preço</option>
+                </select>
 
                 <input
                   id="search-input"
                   class="search-input"
                   type="search"
                   placeholder="Buscar produto, lote ou fornecedor..."
+                  data-client-placeholder="Buscar produto..."
                 />
               </div>
             </div>
 
             <div class="table-wrap">
               <table>
-                <thead>
+               <thead>
                   <tr>
                     <th>Imagem</th>
                     <th>Produto</th>
-                    <th>Lote</th>
+                    <th data-admin-only>Lote</th>
                     <th>Validade</th>
-                    <th>Fornecedor</th>
-                    <th>Quantidade</th>
+                    <th data-admin-only>Fornecedor</th>
+                    <th data-admin-only>Quantidade</th>
                     <th>Preço unitário</th>
-                    <th>Valor total</th>
-                    <th>Status</th>
+                    <th data-admin-only>Valor total</th>
+                    <th data-admin-only>Status</th>
                     <th>Ações</th>
                   </tr>
                 </thead>
@@ -183,9 +194,71 @@
                 <tbody id="purchases-table"></tbody>
               </table>
             </div>
-            <div id="purchases-empty" class="empty-state">
+           <div id="purchases-empty" class="empty-state">
               Você ainda não fez nenhuma compra.
             </div>
+          </div>
+        </section>
+
+        <!-- MEUS DADOS (CLIENTE) -->
+        <section id="profile-page" class="page hidden">
+          <div class="page-heading">
+            <div>
+              <h3>Meus dados</h3>
+              <p>Consulte ou atualize suas informações de contato e entrega.</p>
+            </div>
+          </div>
+
+          <div class="table-card" style="max-width: 680px; padding: 24px;">
+            <form id="profile-form" class="product-form" style="padding: 0;">
+              <label for="profile-name">Nome completo</label>
+              <input id="profile-name" type="text" required />
+
+              <div class="form-row">
+                <div>
+                  <label for="profile-cpf">CPF (não alterável)</label>
+                  <input id="profile-cpf" type="text" readonly />
+                </div>
+                <div>
+                  <label for="profile-email">E-mail (não alterável)</label>
+                  <input id="profile-email" type="email" readonly />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div>
+                  <label for="profile-phone">Telefone</label>
+                  <input id="profile-phone" type="tel" maxlength="15" required />
+                </div>
+                <div>
+                  <label for="profile-cep">CEP</label>
+                  <input id="profile-cep" type="text" maxlength="9" required />
+                </div>
+              </div>
+
+              <label for="profile-address">Endereço</label>
+              <input id="profile-address" type="text" required />
+
+              <div class="form-row">
+                <div>
+                  <label for="profile-neighborhood">Bairro</label>
+                  <input id="profile-neighborhood" type="text" required />
+                </div>
+                <div>
+                  <label for="profile-number">Número</label>
+                  <input id="profile-number" type="text" required />
+                </div>
+              </div>
+
+              <label for="profile-city">Cidade</label>
+              <input id="profile-city" type="text" readonly required />
+
+              <p id="profile-message" style="font-size: 0.9rem; margin-top: 8px;"></p>
+
+              <div class="dialog-actions" style="margin-top: 16px;">
+                <button type="submit" class="primary-button">Salvar alterações</button>
+              </div>
+            </form>
           </div>
         </section>
         
@@ -194,7 +267,16 @@
           <div class="page-heading">
             <div>
               <h3>Relatórios</h3>
-              <p>Resumo atualizado dos produtos cadastrados.</p>
+              <p>Resumo atualizado, alertas de validade e exportação.</p>
+            </div>
+
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+              <button type="button" id="export-stock-csv" class="secondary-button">
+                ⬇ Exportar Estoque (Excel/CSV)
+              </button>
+              <button type="button" id="print-report-btn" class="primary-button">
+                🖨 Imprimir / Salvar PDF
+              </button>
             </div>
           </div>
 
@@ -251,6 +333,33 @@
               Nenhum produto com estoque baixo.
             </div>
           </div>
+
+          <div class="table-card report-table-card" style="margin-top: 20px;">
+            <div class="table-toolbar">
+              <h4>Alertas de validade (vencidos ou vencendo em até 15 dias)</h4>
+              <span class="muted">Dê baixa em itens vencidos ou avariados</span>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Produto</th>
+                    <th>Lote</th>
+                    <th>Validade</th>
+                    <th>Quantidade</th>
+                    <th>Situação</th>
+                    <th>Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="expiry-alert-table"></tbody>
+              </table>
+            </div>
+
+            <div id="expiry-alert-empty" class="empty-state">
+              Nenhum produto vencido ou próximo do vencimento.
+            </div>
+          </div>
         </section>
       </main>
     </div>
@@ -268,10 +377,64 @@
         <div id="cart-items" class="cart-items"></div>
         <div id="cart-empty" class="empty-state">Seu carrinho está vazio.</div>
         <div class="cart-footer">
-          <div class="cart-total-line"><span>Total</span><strong id="cart-total">R$ 0,00</strong></div>
+          <!-- Cupom de desconto -->
+          <div class="checkout-section">
+            <label for="coupon-input">Cupom de desconto</label>
+            <div class="coupon-row">
+              <input
+                type="text"
+                id="coupon-input"
+                placeholder="Ex.: ESTOQUE10 ou PRIMEIRACOMPRA"
+                style="text-transform: uppercase;"
+              />
+              <button type="button" id="apply-coupon-button" class="secondary-button">
+                Aplicar
+              </button>
+            </div>
+            <small id="coupon-feedback" class="muted"></small>
+          </div>
+
+          <!-- Checkout de Pagamento -->
+          <div class="checkout-section">
+            <label for="payment-method">Forma de pagamento</label>
+            <select id="payment-method" required>
+              <option value="pix">Pix (Aprovação imediata - 5% extra OFF)</option>
+              <option value="credito">Cartão de Crédito</option>
+              <option value="debito">Cartão de Débito</option>
+              <option value="dinheiro">Dinheiro na entrega / retirada</option>
+            </select>
+
+            <div id="change-for-group" class="hidden" style="margin-top: 8px;">
+              <label for="change-for-input">Troco para quanto? (R$)</label>
+              <input
+                type="number"
+                id="change-for-input"
+                min="0"
+                step="0.01"
+                placeholder="Ex.: 100,00 (deixe vazio se não precisar)"
+              />
+            </div>
+          </div>
+
+          <!-- Resumo financeiro -->
+          <div class="checkout-summary">
+            <div class="cart-sub-line">
+              <span>Subtotal</span>
+              <span id="cart-subtotal">R$ 0,00</span>
+            </div>
+            <div class="cart-sub-line discount-line">
+              <span>Descontos aplicados</span>
+              <span id="cart-discount">- R$ 0,00</span>
+            </div>
+            <div class="cart-total-line">
+              <span>Total a pagar</span>
+              <strong id="cart-total">R$ 0,00</strong>
+            </div>
+          </div>
+
           <div class="dialog-actions">
             <button type="button" id="clear-cart-button" class="secondary-button">Limpar carrinho</button>
-            <button type="button" id="checkout-button" class="primary-button">Finalizar compra</button>
+            <button type="button" id="checkout-button" class="primary-button">Confirmar pedido</button>
           </div>
         </div>
       </div>
@@ -367,6 +530,8 @@
         </div>
       </form>
     </dialog>
+
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/conectar.js"></script>

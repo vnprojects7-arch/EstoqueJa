@@ -186,6 +186,11 @@ if (supplierFilter) {
   supplierFilter.addEventListener("change", renderProductsTable);
 }
 
+const sortFilter = document.getElementById("sort-filter");
+if (sortFilter) {
+  sortFilter.addEventListener("change", renderProductsTable);
+}
+
 // Preenche o filtro de fornecedor (mantém a escolha atual)
 function fillSupplierFilter() {
   if (!supplierFilter) return;
@@ -390,16 +395,23 @@ async function deleteProduct(id) {
 function renderProductsTable() {
   if (!productsTable) return;
 
+  const admin = isAdmin();
   const search = searchInput ? searchInput.value.trim().toLowerCase() : "";
 
-  const statusValue = statusFilter ? statusFilter.value : "";
-  const supplierValue = supplierFilter ? supplierFilter.value : "";
+  const statusValue = admin && statusFilter ? statusFilter.value : "";
+  const supplierValue = admin && supplierFilter ? supplierFilter.value : "";
 
-  const filtered = products.filter((product) => {
-    const matchesSearch =
-      product.name.toLowerCase().includes(search) ||
-      String(product.lot).toLowerCase().includes(search) ||
-      getSupplierName(product.supplierId).toLowerCase().includes(search);
+  let filtered = products.filter((product) => {
+    // Cliente não vê produtos sem estoque ou vencidos
+    if (!admin && (product.quantity <= 0 || isExpired(product.expiry))) {
+      return false;
+    }
+
+    const matchesSearch = admin
+      ? product.name.toLowerCase().includes(search) ||
+        String(product.lot).toLowerCase().includes(search) ||
+        getSupplierName(product.supplierId).toLowerCase().includes(search)
+      : product.name.toLowerCase().includes(search);
 
     const matchesStatus =
       !statusValue || getProductStatus(product).css === statusValue;
@@ -409,6 +421,15 @@ function renderProductsTable() {
 
     return matchesSearch && matchesStatus && matchesSupplier;
   });
+
+  if (!admin && sortFilter) {
+    const sortBy = sortFilter.value;
+    filtered = [...filtered].sort((a, b) => {
+      if (sortBy === "price-asc") return a.price - b.price;
+      if (sortBy === "price-desc") return b.price - a.price;
+      return a.name.localeCompare(b.name, "pt-BR");
+    });
+  }
 
   productsTable.innerHTML = filtered
     .map((product) => {
@@ -428,43 +449,38 @@ function renderProductsTable() {
             ${escapeHTML(product.name)}
           </td>
 
-          <td>
-            ${escapeHTML(product.lot)}
-          </td>
+          ${admin ? `<td>${escapeHTML(product.lot)}</td>` : ""}
 
           <td>
             ${formatDate(product.expiry)}
           </td>
 
-          <td>
-            ${escapeHTML(getSupplierName(product.supplierId))}
-          </td>
+          ${admin ? `<td>${escapeHTML(getSupplierName(product.supplierId))}</td>` : ""}
 
-          <td>
-            ${product.quantity}
-          </td>
+          ${admin ? `<td>${product.quantity}</td>` : ""}
 
           <td>
             ${formatMoney(product.price)}
           </td>
 
-          <td>
-            ${formatMoney(product.quantity * product.price)}
-          </td>
+          ${admin ? `<td>${formatMoney(product.quantity * product.price)}</td>` : ""}
 
-          <td>
-            <span class="status ${status.css}">
-              ${status.label}
-            </span>
-          </td>
+          ${
+            admin
+              ? `<td><span class="status ${status.css}">${status.label}</span></td>`
+              : ""
+          }
 
           <td>
             <div class="action-buttons">
               ${
-                isAdmin()
+                admin
                   ? `<button class="action-button" data-edit="${escapeHTML(product.id)}">Editar</button>
                      <button class="action-button delete" data-delete="${escapeHTML(product.id)}">Excluir</button>`
-                  : `<button class="action-button add-to-cart" data-add-cart="${escapeHTML(product.id)}" ${product.quantity <= 0 ? "disabled" : ""}>+ Carrinho</button>`
+                  : `<div class="qty-inline-group">
+                       <input type="number" class="qty-inline-input" min="1" value="1" data-qty-input="${escapeHTML(product.id)}" aria-label="Quantidade" />
+                       <button class="action-button add-to-cart" data-add-cart="${escapeHTML(product.id)}">+ Carrinho</button>
+                     </div>`
               }
             </div>
           </td>
@@ -495,9 +511,15 @@ function renderProductsTable() {
     });
   });
 
-  // Adicionar produto ao carrinho
+  // Adicionar produto ao carrinho com a quantidade escolhida
   productsTable.querySelectorAll("[data-add-cart]").forEach((button) => {
-    button.addEventListener("click", () => addToCart(button.dataset.addCart));
+    button.addEventListener("click", () => {
+      const id = button.dataset.addCart;
+      const qtyInput = productsTable.querySelector(`[data-qty-input="${id}"]`);
+      const qty = qtyInput ? Math.max(1, parseInt(qtyInput.value, 10) || 1) : 1;
+      addToCart(id, qty);
+      if (qtyInput) qtyInput.value = 1;
+    });
   });
 
   // Botões de excluir
@@ -523,28 +545,75 @@ function saveCart() {
   renderCart();
 }
 
-function addToCart(productId) {
-  if (isAdmin()) return; // administrador não faz compras
+function showToast(message) {
+  const container = document.getElementById("toast-container");
+  if (!container) return;
+  const toast = document.createElement("div");
+  toast.className = "toast-message";
+  toast.textContent = message;
+  container.appendChild(toast);
+  setTimeout(() => toast.remove(), 3000);
+}
+
+function addToCart(productId, quantityToAdd = 1) {
+  if (isAdmin()) return;
   const product = products.find((item) => String(item.id) === String(productId));
   if (!product || product.quantity < 1) return;
 
   const item = cart.find((entry) => String(entry.productId) === String(product.id));
-  if (item) {
-    if (item.quantity >= product.quantity) {
-      alert("A quantidade no carrinho não pode ultrapassar o estoque disponível.");
-      return;
-    }
-    item.quantity += 1;
-  } else {
-    cart.push({ productId: product.id, quantity: 1 });
+  const currentQty = item ? item.quantity : 0;
+
+  if (currentQty + quantityToAdd > product.quantity) {
+    alert("A quantidade solicitada ultrapassa o limite disponível para este item.");
+    return;
   }
+
+  if (item) {
+    item.quantity += quantityToAdd;
+  } else {
+    cart.push({ productId: product.id, quantity: quantityToAdd });
+  }
+
   saveCart();
+  showToast(`${quantityToAdd}x ${product.name} adicionado ao carrinho!`);
+}
+
+const VALID_COUPONS = {
+  ESTOQUE10: { type: "percent", value: 10, label: "10% OFF" },
+  PRIMEIRACOMPRA: { type: "percent", value: 15, label: "15% OFF" },
+  MENOS20: { type: "fixed", value: 20, label: "R$ 20,00 OFF" },
+};
+
+let appliedCoupon = null;
+
+function calculateCheckoutTotals(subtotal) {
+  let discount = 0;
+
+  if (appliedCoupon && subtotal > 0) {
+    if (appliedCoupon.type === "percent") {
+      discount += subtotal * (appliedCoupon.value / 100);
+    } else if (appliedCoupon.type === "fixed") {
+      discount += appliedCoupon.value;
+    }
+  }
+
+  const paymentMethod = document.getElementById("payment-method")?.value || "pix";
+  if (paymentMethod === "pix" && subtotal > 0) {
+    discount += (subtotal - discount) * 0.05; // 5% de desconto no Pix
+  }
+
+  discount = Math.min(discount, subtotal);
+  const finalTotal = Math.max(0, subtotal - discount);
+
+  return { subtotal, discount, finalTotal, paymentMethod };
 }
 
 function renderCart() {
   const list = document.getElementById("cart-items");
   const empty = document.getElementById("cart-empty");
   const count = document.getElementById("cart-count");
+  const subtotalEl = document.getElementById("cart-subtotal");
+  const discountEl = document.getElementById("cart-discount");
   const totalEl = document.getElementById("cart-total");
   if (!list) return;
 
@@ -555,13 +624,17 @@ function renderCart() {
   }).filter((item) => item && item.quantity > 0);
 
   const totalUnits = cart.reduce((sum, item) => sum + item.quantity, 0);
-  const total = cart.reduce((sum, item) => {
+  const rawSubtotal = cart.reduce((sum, item) => {
     const product = products.find((p) => String(p.id) === String(item.productId));
     return sum + (product ? product.price * item.quantity : 0);
   }, 0);
 
+  const { subtotal, discount, finalTotal } = calculateCheckoutTotals(rawSubtotal);
+
   if (count) count.textContent = totalUnits;
-  if (totalEl) totalEl.textContent = formatMoney(total);
+  if (subtotalEl) subtotalEl.textContent = formatMoney(subtotal);
+  if (discountEl) discountEl.textContent = `- ${formatMoney(discount)}`;
+  if (totalEl) totalEl.textContent = formatMoney(finalTotal);
   if (empty) empty.classList.toggle("hidden", cart.length > 0);
 
   list.innerHTML = cart.map((item) => {
@@ -612,10 +685,53 @@ document.getElementById("open-cart-button")?.addEventListener("click", () => {
   cartDialog?.showModal();
 });
 document.getElementById("close-cart-button")?.addEventListener("click", () => cartDialog?.close());
+document.getElementById("apply-coupon-button")?.addEventListener("click", () => {
+  const input = document.getElementById("coupon-input");
+  const feedback = document.getElementById("coupon-feedback");
+  if (!input || !feedback) return;
+
+  const code = input.value.trim().toUpperCase();
+  if (!code) {
+    appliedCoupon = null;
+    feedback.style.color = "#94a3b8";
+    feedback.textContent = "Cupom removido.";
+    renderCart();
+    return;
+  }
+
+  const coupon = VALID_COUPONS[code];
+  if (!coupon) {
+    appliedCoupon = null;
+    feedback.style.color = "#ef4444";
+    feedback.textContent = "Cupom inválido ou expirado.";
+    renderCart();
+    return;
+  }
+
+  appliedCoupon = { code, ...coupon };
+  feedback.style.color = "#22c55e";
+  feedback.textContent = `Cupom ${code} aplicado (${coupon.label})!`;
+  renderCart();
+});
+
+document.getElementById("payment-method")?.addEventListener("change", (e) => {
+  const changeGroup = document.getElementById("change-for-group");
+  if (changeGroup) {
+    changeGroup.classList.toggle("hidden", e.target.value !== "dinheiro");
+  }
+  renderCart();
+});
+
 document.getElementById("clear-cart-button")?.addEventListener("click", () => {
   cart = [];
+  appliedCoupon = null;
+  const couponInput = document.getElementById("coupon-input");
+  const feedback = document.getElementById("coupon-feedback");
+  if (couponInput) couponInput.value = "";
+  if (feedback) feedback.textContent = "";
   saveCart();
 });
+
 document.getElementById("checkout-button")?.addEventListener("click", async () => {
   if (isAdmin()) {
     alert("O administrador não pode realizar compras.");
@@ -633,7 +749,37 @@ document.getElementById("checkout-button")?.addEventListener("click", async () =
     return;
   }
 
-  const confirmed = confirm("Deseja finalizar a compra e registrar os itens como vendas?");
+  const rawSubtotal = cart.reduce((sum, item) => {
+    const product = products.find((p) => String(p.id) === String(item.productId));
+    return sum + (product ? product.price * item.quantity : 0);
+  }, 0);
+
+  const { discount, finalTotal, paymentMethod } = calculateCheckoutTotals(rawSubtotal);
+  const paymentLabels = {
+    pix: "Pix",
+    credito: "Cartão de Crédito",
+    debito: "Cartão de Débito",
+    dinheiro: "Dinheiro",
+  };
+
+  let trocoMsg = "";
+  if (paymentMethod === "dinheiro") {
+    const changeVal = Number(document.getElementById("change-for-input")?.value || 0);
+    if (changeVal > 0 && changeVal < finalTotal) {
+      alert("O valor informado para troco é menor que o total a pagar.");
+      return;
+    }
+    if (changeVal > finalTotal) {
+      trocoMsg = `\nTroco para ${formatMoney(changeVal)}: ${formatMoney(changeVal - finalTotal)}`;
+    }
+  }
+
+  const confirmed = confirm(
+    `Confirmar pedido?\n` +
+    `Forma de pagamento: ${paymentLabels[paymentMethod]}\n` +
+    `Descontos: ${formatMoney(discount)}\n` +
+    `Total final: ${formatMoney(finalTotal)}${trocoMsg}`
+  );
   if (!confirmed) return;
 
   const completed = [];
@@ -684,11 +830,20 @@ document.getElementById("checkout-button")?.addEventListener("click", async () =
   }
 
   cart = [];
+  appliedCoupon = null;
+  const couponInput = document.getElementById("coupon-input");
+  const feedback = document.getElementById("coupon-feedback");
+  if (couponInput) couponInput.value = "";
+  if (feedback) feedback.textContent = "";
+
   saveCart();
   cartDialog?.close();
   await loadProducts();
   renderAll();
-  alert("Compra finalizada! As vendas foram registradas e o estoque atualizado.");
+  alert(
+    `Pedido confirmado via ${paymentLabels[paymentMethod]}!\n` +
+    `Total pago: ${formatMoney(finalTotal)}${trocoMsg}`
+  );
 });
 
 async function rollbackCartCheckout(completed) {
@@ -843,7 +998,110 @@ function renderReports() {
   document
     .getElementById("low-stock-empty")
     .classList.toggle("hidden", lowStock.length > 0);
+
+  // Alertas de validade (vencidos ou vencendo em até 15 dias)
+  const expiryTable = document.getElementById("expiry-alert-table");
+  const expiryEmpty = document.getElementById("expiry-alert-empty");
+  if (expiryTable && expiryEmpty) {
+    const today = new Date();
+    const limitDate = new Date();
+    limitDate.setDate(today.getDate() + 15);
+    const limitIso = limitDate.toISOString().substring(0, 10);
+
+    const expiringProducts = products.filter(
+      (p) => p.quantity > 0 && p.expiry && String(p.expiry).substring(0, 10) <= limitIso
+    );
+
+    expiryTable.innerHTML = expiringProducts
+      .map((product) => {
+        const expired = isExpired(product.expiry);
+        return `
+          <tr>
+            <td class="product-name-cell">${escapeHTML(product.name)}</td>
+            <td>${escapeHTML(product.lot)}</td>
+            <td>${formatDate(product.expiry)}</td>
+            <td>${product.quantity}</td>
+            <td>
+              <span class="status ${expired ? "expired" : "low"}">
+                ${expired ? "Vencido" : "Vence em breve"}
+              </span>
+            </td>
+            <td>
+              <div class="action-buttons">
+                <button class="action-button delete" data-write-off="${escapeHTML(product.id)}">
+                  Dar baixa (Perda)
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      })
+      .join("");
+
+    expiryEmpty.classList.toggle("hidden", expiringProducts.length > 0);
+
+    expiryTable.querySelectorAll("[data-write-off]").forEach((btn) => {
+      btn.addEventListener("click", () => writeOffProductLoss(btn.dataset.writeOff));
+    });
+  }
 }
+
+async function writeOffProductLoss(productId) {
+  if (!isAdmin()) return;
+  const product = products.find((p) => String(p.id) === String(productId));
+  if (!product) return;
+
+  const qtyStr = prompt(
+    `Registrar perda/descarte de "${product.name}" (estoque atual: ${product.quantity}).\nQuantas unidades deseja dar baixa?`,
+    String(product.quantity)
+  );
+  if (qtyStr === null) return;
+
+  const qty = parseInt(qtyStr, 10);
+  if (!Number.isInteger(qty) || qty < 1 || qty > product.quantity) {
+    alert("Quantidade inválida para baixa.");
+    return;
+  }
+
+  const { error } = await _supabase
+    .from(TABELA_PRODUTOS)
+    .update({ [COL_PROD.quantidade]: product.quantity - qty })
+    .eq(COL_PROD.id, product.id);
+
+  if (error) {
+    alert("Erro ao registrar baixa: " + error.message);
+    return;
+  }
+
+  await loadProducts();
+  renderAll();
+  alert(`Baixa de ${qty} unidade(s) registrada com sucesso.`);
+}
+
+document.getElementById("export-stock-csv")?.addEventListener("click", () => {
+  if (!isAdmin()) return;
+  const headers = ["Produto", "Lote", "Validade", "Fornecedor", "Quantidade", "Preco Unitario", "Valor Total"];
+  const rows = products.map((p) => [
+    `"${p.name.replace(/"/g, '""')}"`,
+    p.lot,
+    formatDate(p.expiry),
+    `"${getSupplierName(p.supplierId).replace(/"/g, '""')}"`,
+    p.quantity,
+    p.price.toFixed(2).replace(".", ","),
+    (p.quantity * p.price).toFixed(2).replace(".", ","),
+  ]);
+
+  const csvContent = "\uFEFF" + [headers.join(";"), ...rows.map((r) => r.join(";"))].join("\n");
+  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = `relatorio_estoque_${new Date().toISOString().slice(0, 10)}.csv`;
+  link.click();
+});
+
+document.getElementById("print-report-btn")?.addEventListener("click", () => {
+  window.print();
+});
 
 /* =========================
    RESUMO DO ESTOQUE
@@ -878,6 +1136,7 @@ const PAGES = {
   stock: { section: "stock-page", title: "Estoque" },
   reports: { section: "reports-page", title: "Relatórios" },
   purchases: { section: "purchases-page", title: "Minhas compras" },
+  profile: { section: "profile-page", title: "Meus dados" },
 };
 
 function showPage(pageName) {
@@ -885,12 +1144,10 @@ function showPage(pageName) {
 
   if (!pageTitle || !PAGES[pageName]) return;
 
-    // Histórico de compras é só do cliente
-  if (pageName === "purchases" && isAdmin()) return;
-  
+  if ((pageName === "purchases" || pageName === "profile") && isAdmin()) return;
+
   Object.keys(PAGES).forEach((name) => {
     const section = document.getElementById(PAGES[name].section);
-
     if (section) {
       section.classList.toggle("hidden", name !== pageName);
     }
@@ -903,14 +1160,80 @@ function showPage(pageName) {
   });
 
   renderAll();
-    document.querySelectorAll(".nav-button").forEach((button) => {
-    button.classList.toggle("active", button.dataset.page === pageName);
-  });
-
-  renderAll();
 
   if (pageName === "purchases") loadPurchases();
+  if (pageName === "profile") loadClientProfile();
 }
+
+async function loadClientProfile() {
+  const user = getCurrentUser();
+  if (!user || isAdmin(user)) return;
+
+  const { data, error } = await _supabase
+    .from(TABELA_USUARIOS)
+    .select("nome, cpf, email, fone, cep, endereco, bairro, numero, cidade")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (error || !data) return;
+
+  document.getElementById("profile-name").value = data.nome || "";
+  document.getElementById("profile-cpf").value = data.cpf || "";
+  document.getElementById("profile-email").value = data.email || "";
+  document.getElementById("profile-phone").value = data.fone || "";
+  document.getElementById("profile-cep").value = data.cep || "";
+  document.getElementById("profile-address").value = data.endereco || "";
+  document.getElementById("profile-neighborhood").value = data.bairro || "";
+  document.getElementById("profile-number").value = data.numero || "";
+  document.getElementById("profile-city").value = data.cidade || "";
+}
+
+document.getElementById("profile-cep")?.addEventListener("blur", async (e) => {
+  const cep = e.target.value.replace(/\D/g, "");
+  if (cep.length !== 8) return;
+  try {
+    const res = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+    const dados = await res.json();
+    if (!dados.erro) {
+      document.getElementById("profile-address").value = dados.logradouro || "";
+      document.getElementById("profile-neighborhood").value = dados.bairro || "";
+      document.getElementById("profile-city").value = dados.localidade || "";
+    }
+  } catch (err) {
+    console.error("Erro ViaCEP:", err);
+  }
+});
+
+document.getElementById("profile-form")?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const user = getCurrentUser();
+  const msgEl = document.getElementById("profile-message");
+  if (!user || isAdmin(user)) return;
+
+  const nome = document.getElementById("profile-name").value.trim();
+  const fone = document.getElementById("profile-phone").value.replace(/\D/g, "");
+  const cep = document.getElementById("profile-cep").value.replace(/\D/g, "");
+  const endereco = document.getElementById("profile-address").value.trim();
+  const bairro = document.getElementById("profile-neighborhood").value.trim();
+  const numero = document.getElementById("profile-number").value.trim();
+  const cidade = document.getElementById("profile-city").value.trim();
+
+  const { error } = await _supabase
+    .from(TABELA_USUARIOS)
+    .update({ nome, fone, cep, endereco, bairro, numero, cidade })
+    .eq("id", user.id);
+
+  if (error) {
+    msgEl.style.color = "#ef4444";
+    msgEl.textContent = "Erro ao atualizar dados: " + error.message;
+    return;
+  }
+
+  setCurrentUser({ ...user, name: nome });
+  applyLoggedUserHeader({ ...user, name: nome });
+  msgEl.style.color = "#22c55e";
+  msgEl.textContent = "Dados atualizados com sucesso!";
+});
 
 
 document.querySelectorAll(".nav-button[data-page]").forEach((button) => {
@@ -946,9 +1269,10 @@ async function init() {
   // Exibe o botão de cadastro apenas para administradores.
   if (addProductButton) addProductButton.hidden = !isAdmin(user);
 
-  // fornecedores primeiro: a tabela de produtos mostra o nome do fornecedor
-  await loadSuppliers();
-  fillSupplierFilter();
+ if (isAdmin(user)) {
+    await loadSuppliers();
+    fillSupplierFilter();
+  }
   await loadProducts();
   renderAll();
   renderCart();
